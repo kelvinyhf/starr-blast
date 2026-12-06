@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Base Styles */
+@layer base {
+
+  * {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  html {
+    overflow: hidden;
+    background-color: #18111b;
+    font-family: sans-serif;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    overflow: hidden;
+    background-color: #18111b;
+    color: #eeeeee;
+  }
+  
+  :focus, :focus-visible {
+    outline: none;
+  }
+  
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* PWA Support */
+body {
+  width: 100dvw;
+  height: 100dvh;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  body {
+    width: 100lvw !important;
+    height: 100lvh !important;
+  }
+}
