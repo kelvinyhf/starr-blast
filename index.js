@@ -43,7 +43,7 @@ for (let i = 0; i < PARTICLES_COUNT; i++) {
 
 // Starr (Player)
 const starr = k.add([
-  k.circle(20), // TBC
+  k.circle(15), // TBC
   k.pos(k.width() / 2, k.height() / 2),
   k.rotate(0),
   k.anchor("center"),
@@ -56,4 +56,109 @@ const starr = k.add([
 starr.onUpdate(() => {
   const mousePos = k.mousePos();
   starr.pos = k.lerp(starr.pos, mousePos, 0.15);
+});
+
+// Moves and functions
+function beamFadeOut(beam) {
+  beam.onUpdate(() => {
+    beam.opacity -= 1 * k.dt();
+    if (beam.opacity <= 0) beam.destroy();
+  });
+}
+
+k.loop(3, () => {
+  const rand = k.randi(1, 3);
+  if (rand === 1) {
+    
+    // 1. Beam Strike
+    const angle = k.randi(-45, 45);
+    for (let i = 0; i < k.width() / 100; i++) {
+      k.wait(i * 0.2, () => {
+        
+        // Spawn beam
+        const beam = k.add([
+          k.rect(10, k.height() * 2),
+          k.pos(i * 100, k.height() / 2),
+          k.rotate(angle),
+          k.anchor("center"),
+          k.color("#ffffff"),
+          k.opacity(0),
+          k.area(),
+          { isActive: false }
+        ]);
+        
+        // When collided and is active, destroy Starr
+        beam.onCollideUpdate("starr", () => {
+          if (beam.isActive) {
+            starr.destroy();
+          }
+        });
+        
+        // Fade in
+        beam.onUpdate(() => {
+          if (!beam.isActive) {
+            beam.opacity += 0.5 * k.dt();
+            
+            // 1 second of attack
+            if (beam.opacity >= 0.75) {
+              beam.opacity = 1;
+              beam.isActive = true;
+              k.wait(1, () => {
+                beamFadeOut(beam);
+              });
+            }
+            
+          }
+        });
+        
+      });
+    }
+    
+  } else if (rand === 2) {
+    
+    // 2. Spinning Cross
+    for (const angle of [0, 90]) {
+      
+      // Spawn beam
+      const beam = k.add([
+        k.rect(15, k.height() * 2),
+        k.pos(k.width() / 2, k.height() / 2),
+        k.rotate(angle),
+        k.anchor("center"),
+        k.color("#ffffff"),
+        k.opacity(0),
+        k.area(),
+        { isActive: false }
+      ]);
+      
+      // When collided and is active, destroy Starr
+      beam.onCollideUpdate("starr", () => {
+        if (beam.isActive) {
+          starr.destroy();
+        }
+      });
+      
+      // Fade in + spin
+      beam.onUpdate(() => {
+        beam.angle += 100 * k.dt();
+        if (!beam.isActive) {
+          beam.opacity += 0.25 * k.dt();
+          
+          // 3 seconds of attack
+          if (beam.opacity >= 0.75) {
+            beam.opacity = 1;
+            beam.isActive = true;
+            k.wait(3, () => {
+              beamFadeOut(beam);
+            });
+          }
+          
+        }
+      });
+      
+    }
+    
+  } else if (rand === 3) {
+    
+  }
 });
