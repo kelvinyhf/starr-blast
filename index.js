@@ -67,7 +67,7 @@ function beamFadeOut(beam) {
 }
 
 k.loop(3, () => {
-  const rand = k.randi(1, 3);
+  const rand = k.randi(1, 4);
   if (rand === 1) {
     
     // 1. Beam Strike
@@ -84,30 +84,32 @@ k.loop(3, () => {
           k.color("#ffffff"),
           k.opacity(0),
           k.area(),
-          { isActive: false }
+          { state: "warn" }
         ]);
         
         // When collided and is active, destroy Starr
         beam.onCollideUpdate("starr", () => {
-          if (beam.isActive) {
+          if (beam.state === "attack") {
             starr.destroy();
           }
         });
         
         // Fade in
         beam.onUpdate(() => {
-          if (!beam.isActive) {
+          if (beam.state === "warn") {
             beam.opacity += 0.5 * k.dt();
             
             // 1 second of attack
             if (beam.opacity >= 0.75) {
               beam.opacity = 1;
-              beam.isActive = true;
+              beam.state = "attack";
               k.wait(1, () => {
-                beamFadeOut(beam);
+                beam.state = "fade";
               });
             }
             
+          } else if (beam.state === "fade") {
+            beamFadeOut(beam);
           }
         });
         
@@ -128,37 +130,80 @@ k.loop(3, () => {
         k.color("#ffffff"),
         k.opacity(0),
         k.area(),
-        { isActive: false }
+        { state: "warn" }
       ]);
       
       // When collided and is active, destroy Starr
       beam.onCollideUpdate("starr", () => {
-        if (beam.isActive) {
+        if (beam.state === "attack") {
           starr.destroy();
         }
       });
       
       // Fade in + spin
       beam.onUpdate(() => {
-        beam.angle += 100 * k.dt();
-        if (!beam.isActive) {
-          beam.opacity += 0.25 * k.dt();
+        beam.angle += 120 * k.dt();
+        if (beam.state === "warn") {
+          beam.opacity += 0.5 * k.dt();
           
-          // 3 seconds of attack
+          // 1 seconds of attack
           if (beam.opacity >= 0.75) {
             beam.opacity = 1;
-            beam.isActive = true;
-            k.wait(3, () => {
-              beamFadeOut(beam);
+            beam.state = "attack";
+            k.wait(1, () => {
+              beam.state = "fade";
             });
           }
           
+        } else if (beam.state === "fade") {
+          beamFadeOut(beam);
         }
       });
       
     }
     
   } else if (rand === 3) {
+    
+    // 3. Star Chaser
+    for (let i = 0; i < k.randi(1, 4); i++) {
+      k.wait(i * 0.5, () => {
+        
+        // Spawn chaser
+        const size = k.randi(7, 21);
+        const chaser = k.add([
+          k.rect(size, size),
+          k.pos(k.rand(0, k.width()), -k.height()),
+          k.rotate(0),
+          k.anchor("center"),
+          k.color("#e5484d"),
+          k.opacity(0.75),
+          k.area(),
+          { state: "attack" }
+        ]);
+        
+        // Chase Starr smoothly
+        const rate = k.rand(0.05, 0.15);
+        chaser.onUpdate(() => {
+          chaser.pos = k.lerp(chaser.pos, starr.pos, rate);
+          chaser.angle += 360 * k.dt();
+          if (chaser.state === "fade") {
+            chaser.opacity -= 1 * k.dt();
+            if (chaser.opacity <= 0) chaser.destroy();
+          }
+        });
+        
+        // Destroy Starr on collide
+        chaser.onCollideUpdate("starr", () => {
+          starr.destroy();
+        });
+        
+        // 3 seconds of chasing time
+        k.wait(3, () => {
+          chaser.state = "fade";
+        });
+        
+      });
+    }
     
   }
 });
