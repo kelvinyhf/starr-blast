@@ -120,8 +120,17 @@ k.scene("game", () => {
   
   function startMoves() {
     isPlaying = true;
-    k.loop(1.75, () => {
-      const rand = k.randi(1, 4);
+    let pastMoves = [];
+    
+    k.loop(1.5, () => {
+      let rand = k.randi(1, 4);
+      
+      // To prevent same move appear three times in a row
+      while (pastMoves[0] === rand && pastMoves[1] === rand) {
+        rand = k.randi(1, 4);
+      }
+      pastMoves.unshift(rand);
+      
       if (rand === 1) {
         
         // 1. Beam Strike
@@ -225,14 +234,14 @@ k.scene("game", () => {
       } else if (rand === 3) {
         
         // 3. Star Chaser
-        for (let i = 0; i < k.randi(15, 25); i++) {
+        for (let i = 0; i < k.randi(10, 20); i++) {
           k.wait(i * 0.1, () => {
             
             // Spawn chaser
             const size = k.randi(7, 21);
             const baseAngle = k.rand(45, 135);
             const baseDir = k.Vec2.fromAngle(baseAngle);
-            const speed = k.rand(180, 320);
+            const speed = k.rand(250, 350);
             const chaser = k.add([
               k.rect(size, size),
               k.pos(k.rand(0, k.width()), -20),
