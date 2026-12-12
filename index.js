@@ -7,6 +7,18 @@ const k = kaplay({
   global: false
 });
 
+// Background Music
+let bgm = null;
+k.loadSound("bgm", "./assets/sfxs/arcade-rush.mp3");
+
+function playBGM() {
+  if (bgm) return;
+  bgm = k.play("bgm", {
+    loop: true,
+    volume: 0.5
+  });
+}
+
 // Game Scene
 k.scene("game", () => {
   
@@ -76,19 +88,45 @@ k.scene("game", () => {
   
   // Starr (Player)
   const starr = k.add([
-    k.circle(15), // TBC
-    k.pos(0, 0),
+    k.rect(20, 20),
+    k.pos(k.width() / 2, k.height() - k.height() / 4),
     k.rotate(0),
     k.anchor("center"),
+    k.color("#ffffff"),
     k.area(),
     k.z(2),
     "starr"
   ]);
   
-  // Make Starr follow mouse smoothly
+  // Make Starr follow mouse smoothly and spin
+  let moved = false;
   starr.onUpdate(() => {
     const mousePos = k.mousePos();
+    starr.angle += 540 * k.dt();
+    if (mousePos.x === 0 && mousePos.y === 0 && !moved) {
+      return;
+    } else {
+      moved = true;
+    }
     starr.pos = k.lerp(starr.pos, mousePos, 0.15);
+  });
+  
+  const redOverlay = k.add([
+    k.rect(k.width(), k.height()),
+    k.pos(0, 0),
+    k.color("#e5484d"),
+    k.opacity(0),
+    k.z(99)
+  ]);
+  
+  // Starr death animation
+  starr.onDestroy(() => {
+    k.shake(15);
+    redOverlay.opacity = 0.75;
+    redOverlay.onUpdate(() => {
+      redOverlay.opacity -= 1.5 * k.dt();
+      if (redOverlay.opacity <= 0) redOverlay.destroy();
+    });
   });
   
   // Timer
@@ -107,6 +145,9 @@ k.scene("game", () => {
       survivedTime += k.dt();
       timerText.text = `${survivedTime.toFixed(2)}s`;
     }
+    if (survivedTime >= 30) {
+      timerText.color = k.Color.fromHex("#ffe629");
+    }
   });
   
   // Moves and functions
@@ -119,6 +160,8 @@ k.scene("game", () => {
   }
   
   function startMoves() {
+    playBGM();
+    
     isPlaying = true;
     let pastMoves = [];
     
@@ -234,7 +277,7 @@ k.scene("game", () => {
       } else if (rand === 3) {
         
         // 3. Star Chaser
-        for (let i = 0; i < k.randi(10, 20); i++) {
+        for (let i = 0; i < k.randi(7, 14); i++) {
           k.wait(i * 0.1, () => {
             
             // Spawn chaser
@@ -300,11 +343,13 @@ k.scene("game", () => {
   
   // Death animation (fade out + reload game)
   starr.onDestroy(() => {
-    fadeOverlay.onUpdate(() => {
-      fadeOverlay.opacity += 0.75 * k.dt();
-      if (fadeOverlay.opacity >= 2) {
-        k.go("game");
-      }
+    k.wait(0.5, () => {
+      fadeOverlay.onUpdate(() => {
+        fadeOverlay.opacity += 0.75 * k.dt();
+        if (fadeOverlay.opacity >= 2) {
+          k.go("game");
+        }
+      });
     });
   });
   
