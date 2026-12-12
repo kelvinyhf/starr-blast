@@ -1,1 +1,1 @@
-# Starr Blast
+# 30 Seconds

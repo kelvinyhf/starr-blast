@@ -1,8 +1,0 @@
-# Starr Blast
-> Description
-Made by KelvinY.
-
-## Links
-- [Live Demo](https://starrblast.pages.dev/)
-- [GitHub Repository](https://github.com/kelvinyhf/starr-blast)
-- [Developer Profile](https://github.com/kelvinyhf)
